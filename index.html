@@ -2,11 +2,11 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="stereo — একটি মডার্ন, লাইটওয়েট ওয়েব মিউজিক প্লেয়ার" />
-  <meta property="og:title" content="stereo — Web Music Player" />
-  <meta property="og:description" content="ড্র্যাগ অ্যান্ড ড্রপ করে নিজের গান চালান, অথবা ডেমো ট্র্যাক শুনুন।" />
-  <title>stereo — Web Music Player</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="stereo — современный легкий веб-плеер музыки и каталог Android приложений" />
+  <meta property="og:title" content="stereo — Web Music Player & App Directory" />
+  <meta property="og:description" content="Плеер музыки и каталог открытых Android приложений" />
+  <title>stereo — Web Music Player & App Directory</title>
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -14,8 +14,15 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+
+  <!-- Mode toggle at top -->
+  <div mode-toggle style="position:fixed; top:20px; right:20px; z-index:100; background:rgba(0,0,0,0.6); padding:12px 20px; border-radius:50px; font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase; color:#fff;">
+    <span id="modeMusic" class="active">Музыкальный плейер</span>
+    <span id="modeStore" style="display:none;">Калог приложений</span>
+  </div>
+
   <div class="app">
-    <!-- হেডার -->
+    <!-- header -->
     <header class="topbar">
       <div class="brand">
         <img src="assets/logo.svg" alt="stereo logo" width="32" height="32" />
@@ -28,8 +35,9 @@
     </header>
 
     <main class="layout">
-      <!-- বাঁ পাশ: গানের তালিকা -->
-      <section class="playlist-panel">
+      <!-- Section that changes based on mode -->
+      <section id="musicSection" class="playlist-panel">
+        <!-- Existing music player UI -->
         <div class="playlist-head">
           <h2>প্লেলিস্ট</h2>
           <span id="trackCount" class="badge">০</span>
@@ -46,52 +54,25 @@
         <p id="emptyState" class="empty">কোনো ট্র্যাক নেই — উপরে ফাইল যোগ করুন।</p>
       </section>
 
-      <!-- ডান পাশ: প্লেয়ার -->
-      <section class="player-panel">
-        <div class="art-wrap">
-          <div id="albumArt" class="album-art">
-            <canvas id="visualizer" width="320" height="320" aria-hidden="true"></canvas>
-            <div class="art-glyph">♪</div>
-          </div>
+      <section id="storeSection" class="playlist-panel" style="display:none;">
+        <!-- Community App Directory -->
+        <div class="store-header">
+          <h2>Community App Directory</h2>
+          <p>Open-source Android applications collection</p>
         </div>
 
-        <div class="meta">
-          <h1 id="trackTitle" class="track-title">কোনো ট্র্যাক নির্বাচন করা হয়নি</h1>
-          <p id="trackArtist" class="track-artist">stereo ওয়েব প্লেয়ার</p>
+        <div class="chips" id="appChips">
+          <button class="chip active" data-category="all">All Apps</button>
+          <button class="chip" data-category="tools">Tools</button>
+          <button class="chip" data-category="games">Games</button>
+          <button class="chip" data-category="entertainment">Entertainment</button>
+          <button class="chip" data-category="security">Security</button>
+          <button class="chip" data-category="productivity">Productivity</button>
         </div>
 
-        <div class="progress">
-          <span id="currentTime" class="time">0:00</span>
-          <input id="seekBar" type="range" min="0" max="100" value="0" step="0.1" aria-label="সিক বার" />
-          <span id="duration" class="time">0:00</span>
-        </div>
+        <div id="appCards" class="cards"></div>
 
-        <div class="controls">
-          <button id="shuffleBtn" class="icon-btn" title="শাফল" aria-label="শাফল" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
-          </button>
-          <button id="prevBtn" class="icon-btn" title="আগের ট্র্যাক" aria-label="আগের ট্র্যাক">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg>
-          </button>
-          <button id="playBtn" class="play-btn" title="চালান/থামান" aria-label="চালান">
-            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-          </button>
-          <button id="nextBtn" class="icon-btn" title="পরের ট্র্যাক" aria-label="পরের ট্র্যাক">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
-          </button>
-          <button id="repeatBtn" class="icon-btn" title="রিপিট" aria-label="রিপিট" aria-pressed="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-          </button>
-        </div>
-
-        <div class="volume">
-          <button id="muteBtn" class="icon-btn" title="মিউট" aria-label="মিউট">
-            <svg class="icon-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
-            <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>
-          </button>
-          <input id="volumeBar" type="range" min="0" max="100" value="80" aria-label="ভলিউম" />
-        </div>
+        <div id="emptyStateStore" class="empty" style="display:none;">No applications found. Try different categories.</div>
       </section>
     </main>
 
@@ -102,5 +83,109 @@
 
   <audio id="audio" preload="metadata"></audio>
   <script src="js/app.js"></script>
+  <script>
+    // Mode toggle functionality
+    const modeMusic = document.getElementById('modeMusic');
+    const modeStore = document.getElementById('modeStore');
+    const musicSection = document.getElementById('musicSection');
+    const storeSection = document.getElementById('storeSection');
+    const emptyStateStore = document.getElementById('emptyStateStore');
+    const appCards = document.getElementById('appCards');
+
+    // Store data - real app catalogue
+    const storeApps = [
+      { id: 'termux', name: 'Termux', dev: 'Termux Contributors', cat: 'tools', ver: '0.118.3', size: 113880067, desc: 'Terminal emulator with Linux package collection', premium: false },
+      { id: 'newpipe', name: 'NewPipe', dev: 'Team NewPipe', cat: 'entertainment', ver: 'v0.29.3', size: 16980865, desc: 'YouTube frontend with no ads, no Google services', premium: true },
+      { id: 'seal', name: 'Seal', dev: 'JunkFood02', cat: 'entertainment', ver: 'v2.0.0-alpha.5', size: 42798981, desc: 'Video/audio downloader powered by yt-dlp', premium: true },
+      { id: 'innertune', name: 'InnerTune', dev: 'z-huang', cat: 'entertainment', ver: 'v0.5.10', size: 25801587, desc: 'YouTube Music client with gapless playback', premium: true },
+      { id: 'vlc', name: 'VLC for Android', dev: 'VideoLAN', cat: 'entertainment', ver: '3.7.2', size: 51460280, desc: 'Cross-platform media player', premium: false },
+      { id: 'keepassdx', name: 'KeePassDX', dev: 'Kunzisoft', cat: 'security', ver: '4.6.3', size: 16381366, desc: 'Open-source password manager', premium: true },
+      { id: 'rethink', name: 'RethinkDNS', dev: 'celzero', cat: 'security', ver: 'v0.5.9', size: 32801623, desc: 'DNS firewall and VPN', premium: true },
+      { id: 'afwall', name: 'AFWall+', dev: 'ukanth', cat: 'security', ver: '5.1.0', size: 8775456, desc: 'Android firewall built on iptables', premium: false },
+      { id: 'osmand', name: 'OsmAnd+', dev: 'OsmAnd', cat: 'premium', ver: '5.4.11', size: 161859709, desc: 'Offline maps and navigation', premium: true },
+      { id: 'shattered', name: 'Shattered Pixel Dungeon', dev: 'Evan Petts', cat: 'games', ver: '4.0.4', size: 30575830, desc: 'Traditional roguelike with pixel art', premium: false },
+      { id: 'unciv', name: 'Unciv', dev: 'Yair M.', cat: 'games', ver: '5.0.11', size: 27748641, desc: 'Open-source 4X strategy game', premium: false },
+      { id: 'lawnchair', name: 'Lawnchair', dev: 'Lawnchair Team', cat: 'personalization', ver: 'nightly', size: 18118893, desc: 'Customizable open-source launcher', premium: false },
+      { id: 'opencamera', name: 'Open Camera', dev: 'Mark Harman', cat: 'photography', ver: '1.57.1', size: 5195258, desc: 'Fully featured camera app', premium: false },
+      { id: 'fossifycam', name: 'Fossify Camera', dev: 'Fossify', cat: 'photography', ver: '1.5.0', size: 10268021, desc: 'Simple open-source camera', premium: false },
+      { id: 'fossifygal', name: 'Fossify Gallery', dev: 'Fossify', cat: 'photography', ver: '1.14.3', size: 38543199, desc: 'Fast, private gallery', premium: false },
+    ];
+
+    // Render app cards
+    function renderAppCards(category = 'all', query = '') {
+      const apps = storeApps.filter(a => {
+        const catMatch = category === 'all' || a.cat === category;
+        const searchMatch = !query || (a.name + ' ' + a.dev + ' ' + a.desc).toLowerCase().includes(query.toLowerCase());
+        return catMatch && searchMatch;
+      });
+
+      if (apps.length === 0) {
+        emptyStateStore.style.display = 'block';
+        appCards.innerHTML = '';
+        return;
+      }
+
+      emptyStateStore.style.display = 'none';
+      appCards.innerHTML = '';
+
+      apps.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-top">
+            <img class="card-icon" src="assets/icons/${a.id}.png" alt="${a.name} icon" width="58" height="58" loading="lazy" onerror="this.src='assets/avatar.png'" />
+            <div class="card-id">
+              <h3 class="card-name">${a.name}</h3>
+              <div class="card-dev">${a.dev}</div>
+              <span class="card-cat">${a.cat}</span>
+            </div>
+          </div>
+          <div class="card-specs">
+            <span class="spec">${a.ver}</span>
+            <span class="spec">${a.size / 1e6.toFixed(1)} MB</span>
+          </div>
+          <div class="card-foot">
+            <span class="dl-count">${a.src} package</span>
+            <a class="btn btn-red btn-sm" href="${a.id}.html" target="_blank" rel="noopener">Details</a>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          window.location.href = `${a.id}.html`;
+        });
+        appCards.appendChild(card);
+      });
+    }
+
+    // Chip click handlers
+    document.querySelectorAll('#appChips .chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#appChips .chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderAppCards(chip.getAttribute('data-category'));
+      });
+    });
+
+    // Initial render
+    renderAppCards('all');
+
+    // Mode toggle
+    modeMusic.addEventListener('click', () => {
+      modeMusic.classList.add('active');
+      modeStore.style.display = 'none';
+      modeMusic.style.display = 'block';
+      musicSection.style.display = 'block';
+      storeSection.style.display = 'none';
+      renderAppCards('all'); // reset app cards
+    });
+
+    modeStore.addEventListener('click', () => {
+      modeStore.classList.add('active');
+      modeMusic.style.display = 'none';
+      modeStore.style.display = 'block';
+      storeSection.style.display = 'block';
+      musicSection.style.display = 'none';
+      renderAppCards('all');
+    });
+  </script>
 </body>
 </html>

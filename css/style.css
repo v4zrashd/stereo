@@ -421,3 +421,27 @@ input[type="range"]::-moz-range-thumb {
   .album-art { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
+/* ===== App Directory Styles (added for community store) ===== */
+
+.mode-toggle { display:flex; gap:10px; }
+.mode-toggle span { padding:8px 16px; cursor:pointer; border-radius:20px; transition:all 0.2s; }
+.mode-toggle span.active { background:var(--accent-grad); color:#fff; }
+
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:20px 0; }
+.chip { padding:8px 16px; font-size:0.8rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase; color:#fff; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); border-radius:100px; cursor:pointer; transition:all 0.2s; }
+.chip:hover { background:rgba(255,47,66,0.2); color:#fff; transform:translateY(-2px); }
+.chip.active { background:var(--accent-grad); color:#fff; }
+
+.cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:20px; }
+
+.card { background:linear-gradient(140deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:20px; transition:transform 0.2s, box-shadow 0.2s; }
+.card:hover { transform:translateY(-4px); box-shadow:var(--shadow), 0 12px 24px rgba(0,0,0,0.4); }
+.card-icon { width:52px; height:52px; border-radius:10px; object-fit:cover; background:#101014; border:1px solid rgba(255,255,255,0.1); margin-bottom:12px; }
+.card-name { font-size:1rem; font-weight:700; color:#fff; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-dev { font-size:0.75rem; color:#8b95a7; margin-bottom:8px; display:block; }
+.card-cat { display:inline-block; padding:3px 8px; font-size:0.65rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent-2); background:rgba(255,47,66,0.15); border-radius:20px; margin-top:8px; }
+.card-specs { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+.spec { font-size:0.75rem; color:#cfd3dc; }
+.spec b { color:#fff; }
+
+/* ===== Music Player existing styles preserved below ===== */
